@@ -1,0 +1,194 @@
+workloads:
+
+  # ------------------------------------------------------------------ #
+  # 1. Simple Q&A — single agent, 3 steps                              #
+  # ------------------------------------------------------------------ #
+  - name: simple_qa
+    complexity: simple
+    agents: 1
+    topology: single
+    tasks:
+      - description: "What is the capital of France?"
+        ground_truth: "Paris"
+      - description: "Who wrote Romeo and Juliet?"
+        ground_truth: "William Shakespeare"
+      - description: "What is the boiling point of water in Celsius?"
+        ground_truth: "100 degrees Celsius"
+    expected_flow:
+      - step: 1
+        action: llm_call
+        purpose: understand_query
+        est_tokens_in: 120
+        est_tokens_out: 80
+        agent_id: agent_0
+      - step: 2
+        action: tool_call
+        purpose: retrieve_facts
+        tool: web_search
+        est_tokens_in: 0
+        est_tokens_out: 0
+        agent_id: agent_0
+      - step: 3
+        action: llm_call
+        purpose: formulate_answer
+        est_tokens_in: 300
+        est_tokens_out: 150
+        agent_id: agent_0
+
+  # ------------------------------------------------------------------ #
+  # 2. Research synthesis — single agent, 8 steps                      #
+  # ------------------------------------------------------------------ #
+  - name: research_synthesis
+    complexity: moderate
+    agents: 1
+    topology: single
+    tasks:
+      - description: "Summarise the key differences between transformers and RNNs for sequence modelling."
+        ground_truth: "Transformers use self-attention with parallelism; RNNs are sequential and struggle with long-range dependencies."
+      - description: "What are the main trade-offs between RAG and fine-tuning for LLM customisation?"
+        ground_truth: "RAG is cheaper and keeps knowledge fresh; fine-tuning embeds knowledge but is expensive and static."
+    expected_flow:
+      - step: 1
+        action: llm_call
+        purpose: decompose_question
+        est_tokens_in: 200
+        est_tokens_out: 150
+        agent_id: agent_0
+      - step: 2
+        action: tool_call
+        purpose: search_angle_1
+        tool: web_search
+        est_tokens_in: 0
+        est_tokens_out: 0
+        agent_id: agent_0
+      - step: 3
+        action: llm_call
+        purpose: process_results_1
+        est_tokens_in: 800
+        est_tokens_out: 300
+        agent_id: agent_0
+      - step: 4
+        action: tool_call
+        purpose: search_angle_2
+        tool: web_search
+        est_tokens_in: 0
+        est_tokens_out: 0
+        agent_id: agent_0
+      - step: 5
+        action: llm_call
+        purpose: process_results_2
+        est_tokens_in: 1000
+        est_tokens_out: 400
+        agent_id: agent_0
+      - step: 6
+        action: tool_call
+        purpose: search_angle_3
+        tool: web_search
+        est_tokens_in: 0
+        est_tokens_out: 0
+        agent_id: agent_0
+      - step: 7
+        action: llm_call
+        purpose: synthesise
+        est_tokens_in: 1500
+        est_tokens_out: 600
+        agent_id: agent_0
+      - step: 8
+        action: llm_call
+        purpose: self_review
+        est_tokens_in: 2000
+        est_tokens_out: 300
+        agent_id: agent_0
+
+  # ------------------------------------------------------------------ #
+  # 3. Multi-agent planning — 3 agents, star topology, 13 steps        #
+  # ------------------------------------------------------------------ #
+  - name: multi_agent_planning
+    complexity: complex
+    agents: 3
+    topology: star
+    tasks:
+      - description: "Produce a competitive analysis report on the top three open-source vector databases."
+        ground_truth: "Report covering Qdrant, Weaviate, and Milvus with performance, ecosystem, and licensing comparisons."
+    expected_flow:
+      - step: 1
+        action: llm_call
+        purpose: orchestrator_plan
+        est_tokens_in: 300
+        est_tokens_out: 400
+        agent_id: orchestrator
+      - step: 2
+        action: coordination
+        purpose: delegate_research_to_researcher
+        est_tokens_in: 400
+        est_tokens_out: 200
+        agent_id: orchestrator
+      - step: 3
+        action: llm_call
+        purpose: researcher_understands_brief
+        est_tokens_in: 200
+        est_tokens_out: 150
+        agent_id: researcher
+      - step: 4
+        action: tool_call
+        purpose: search_vector_db_1
+        tool: web_search
+        est_tokens_in: 0
+        est_tokens_out: 0
+        agent_id: researcher
+      - step: 5
+        action: tool_call
+        purpose: search_vector_db_2
+        tool: web_search
+        est_tokens_in: 0
+        est_tokens_out: 0
+        agent_id: researcher
+      - step: 6
+        action: tool_call
+        purpose: search_vector_db_3
+        tool: web_search
+        est_tokens_in: 0
+        est_tokens_out: 0
+        agent_id: researcher
+      - step: 7
+        action: llm_call
+        purpose: researcher_summarises_findings
+        est_tokens_in: 2000
+        est_tokens_out: 700
+        agent_id: researcher
+      - step: 8
+        action: coordination
+        purpose: researcher_reports_back_to_orchestrator
+        est_tokens_in: 700
+        est_tokens_out: 300
+        agent_id: researcher
+      - step: 9
+        action: coordination
+        purpose: orchestrator_briefs_writer
+        est_tokens_in: 1000
+        est_tokens_out: 400
+        agent_id: orchestrator
+      - step: 10
+        action: llm_call
+        purpose: writer_drafts_report
+        est_tokens_in: 1500
+        est_tokens_out: 1200
+        agent_id: writer
+      - step: 11
+        action: coordination
+        purpose: writer_submits_draft_to_orchestrator
+        est_tokens_in: 1200
+        est_tokens_out: 200
+        agent_id: writer
+      - step: 12
+        action: llm_call
+        purpose: orchestrator_reviews_draft
+        est_tokens_in: 2000
+        est_tokens_out: 500
+        agent_id: orchestrator
+      - step: 13
+        action: llm_call
+        purpose: orchestrator_final_output
+        est_tokens_in: 2500
+        est_tokens_out: 800
+        agent_id: orchestrator
